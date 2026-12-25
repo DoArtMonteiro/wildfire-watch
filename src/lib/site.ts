@@ -10,8 +10,8 @@
 export const SITE = {
   name: "WildfireWatch",
   url: "https://wildfire-watch.duartemonteiro.workers.dev",
-  repositoryUrl: "https://github.com/WhiteBlindness/wildfire-watch",
-  contactUrl: "https://github.com/WhiteBlindness/wildfire-watch/issues",
+  repositoryUrl: "https://github.com/DoArtMonteiro/wildfire-watch",
+  contactUrl: "https://github.com/DoArtMonteiro/wildfire-watch/issues",
   maintainer: "WhiteBlindness",
   /** Shown as DD/MM/YYYY on every legal page; ISO for the <time> element. */
   legalLastUpdated: "03/10/2026",
