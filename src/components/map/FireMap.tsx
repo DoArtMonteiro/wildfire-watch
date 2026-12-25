@@ -396,7 +396,12 @@ export default function FireMap({ detections, allDetections, selection, onSelect
 
     (async () => {
       try {
-        const points = await fetchFireDetailPoints(bbox, { days: 3, start: detailStart, signal: controller.signal });
+        const points = await fetchFireDetailPoints(bbox, {
+          days: 3,
+          start: detailStart,
+          datasetId: allDetections[0]?.datasetId,
+          signal: controller.signal,
+        });
         // Guard against out-of-order responses from rapid re-selections.
         if (detailFetchCounterRef.current !== fetchId) return;
         setDetailState((state) => withDetailPoints(state, selectionId, points));

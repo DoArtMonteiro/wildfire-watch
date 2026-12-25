@@ -141,8 +141,21 @@ The end-to-end suite proves the app's own behaviour with a deterministic synthet
 
 Snapshots carry the name of the product they came from, and the page accepts only the names it knows. Versions deployed before the move to `VIIRS_NOAA20_NRT` reject a NOAA-20 snapshot, so after a plain `wrangler rollback` the map would have no data. Restore the older snapshot as well:
 
-1. Keep a copy of the `active-fires:v1`, `active-fires:recurrence-history:v1` and `active-fires:ingest-health:v1` keys before the first deploy of a new product (`npx wrangler kv key get --remote`).
-2. Roll back with `npx wrangler rollback <version-id>`.
-3. Write the saved keys back with `npx wrangler kv key put --remote --path <file>`.
+Before the first deploy of a new product, save the three keys. Run these in Bash: a redirect in Windows PowerShell 5.1 re-encodes the file, and a re-encoded snapshot is refused.
 
-The older version then serves the last Suomi NPP snapshot, marked as out of date.
+```bash
+for key in active-fires:v1 active-fires:recurrence-history:v1 active-fires:ingest-health:v1; do
+  npx wrangler kv key get "$key" --binding FIRMS_CACHE --remote > "${key//:/_}.json"
+done
+```
+
+To go back, restore the Worker first and then the keys:
+
+```bash
+npx wrangler rollback <version-id>
+for key in active-fires:v1 active-fires:recurrence-history:v1 active-fires:ingest-health:v1; do
+  npx wrangler kv key put "$key" --binding FIRMS_CACHE --remote --path "${key//:/_}.json"
+done
+```
+
+The older version then serves the last Suomi NPP snapshot, marked as out of date. A tab that was open across a change of product needs a reload.

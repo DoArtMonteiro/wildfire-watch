@@ -1,8 +1,8 @@
 # WildfireWatch
 
-A full-screen map of global wildfire activity built from NASA FIRMS satellite detections and refreshed every hour.
+A full-screen map of global wildfire activity built from NASA FIRMS satellite detections, with an ingest scheduled every hour.
 
-**Status: feature-complete, with the hourly feed on NOAA-20.** The project was built on the Suomi NPP VIIRS near-real-time product (`VIIRS_SNPP_NRT`). That feed ended in November 2026 ([NOAA notice](https://www.nesdis.noaa.gov/news/cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-onafter-november-2-2026)). Every refresh after 4 November was refused, and the map kept its last good snapshot. The ingest now requests `VIIRS_NOAA20_NRT`, the same sensor on NOAA-20, which NASA recommends as the replacement. No new features are planned. The panel shows how old the data is; check that before reading anything into the map.
+**Status: feature-complete, with the ingest set to the NOAA-20 feed.** The project was built on the Suomi NPP VIIRS near-real-time product (`VIIRS_SNPP_NRT`). That feed ended in November 2026 ([NOAA notice](https://www.nesdis.noaa.gov/news/cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-onafter-november-2-2026)). Every refresh after 4 November was refused, and the map kept its last good snapshot. The ingest now requests `VIIRS_NOAA20_NRT`, the same sensor on NOAA-20, one of the two replacements NASA names ([transition note](https://www.earthdata.nasa.gov/news/blog/transitioning-from-suomi-npp-viirs-omps-what-firms-users-need-know)). No new features are planned. The panel shows when the data was last refreshed and says when it is out of date; check that before reading anything into the map.
 
 One satellite passes over most places about twice a day. A fire can start, grow or end between passes, and cloud or smoke can hide it.
 
@@ -46,7 +46,7 @@ ANEPC (draft PR) ┘                    (+ feed health)
 
 ## How the data flows
 
-A Cloudflare Worker cron job runs hourly (`workers/firms-ingest.ts`). It streams the last three days of VIIRS thermal anomalies for the whole world, and writes a processed snapshot to KV, with an ingest-health record beside it. A snapshot is replaced only by a complete worldwide feed; any failure keeps the last known-good one. The app read from KV, so a page load never waits on NASA.
+A Cloudflare Worker cron job runs hourly (`workers/firms-ingest.ts`). It streams the last three days of VIIRS thermal anomalies for the whole world, and writes a processed snapshot to KV, with an ingest-health record beside it. A snapshot is replaced only by a complete worldwide feed; any failure keeps the last known-good one. The app reads from KV, so a page load never waits on NASA.
 
 The raw global feed is far larger than a browser should receive, so ingestion samples it: up to 15,000 points, every detection in Portugal, 1,500 slots for the highest radiative power, and a round-robin over 2° cells for the rest. Overview figures describe this sample, and the panel says so.
 
@@ -114,4 +114,4 @@ Legal copy lives in `src/lib/legal/` in both languages; the operator's identity 
 
 ## Status
 
-Feature-complete and running; see the status note at the top. The adapter layer and the feed-health model were built so that a second source could be added without overwriting what FIRMS measured. The only adapter in this version uses FIRMS. An ANEPC adapter was written in [draft PR #6](https://github.com/DoArtMonteiro/wildfire-watch/pull/6) and never merged; an EFFIS adapter was considered and not written.
+Feature-complete; see the status note at the top. The adapter layer and the feed-health model were built so that a second source could be added without overwriting what FIRMS measured. The only adapter in this version uses FIRMS. An ANEPC adapter was written in [draft PR #6](https://github.com/DoArtMonteiro/wildfire-watch/pull/6) and never merged; an EFFIS adapter was considered and not written.

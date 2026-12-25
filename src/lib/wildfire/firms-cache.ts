@@ -54,7 +54,7 @@ export interface CachedFirmsPoint {
  * The FIRMS product the ingest and the detail route request. NASA and NOAA
  * stopped delivering Suomi NPP data on 2 November 2026, after which
  * VIIRS_SNPP_NRT returns a header-only CSV; NOAA-20 carries the same VIIRS
- * sensor and is the replacement NASA recommends.
+ * sensor and is one of the replacements NASA names.
  */
 export const FIRMS_PRODUCT = "VIIRS_NOAA20_NRT";
 export const FIRMS_SOURCE_LABEL = "NASA FIRMS VIIRS_NOAA20_NRT";

@@ -36,11 +36,17 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          answer=$(curl -sS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify)
-          status=$(jq -r '.result.status // "none"' <<<"$answer")
-          echo "Token status: $status; error codes: $(jq -c '[.errors[]?.code]' <<<"$answer")"
+          # Verifies tokens created under My Profile. An account-owned token has
+          # another endpoint and would be reported here as rejected.
+          if ! answer=$(curl -sS --max-time 30 --retry 3 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify) \
+            || ! status=$(jq -er '.result.status // "none"' <<<"$answer") \
+            || ! codes=$(jq -c '[.errors[]?.code]' <<<"$answer"); then
+            echo "::error title=Token check failed::Cloudflare did not give a readable answer. The token was not judged; run this job again."
+            exit 1
+          fi
+          echo "Token status: $status; error codes: $codes"
           if [ "$status" != active ]; then
-            echo "::error title=Cloudflare token rejected::Replace the CLOUDFLARE_API_TOKEN Actions secret, then run this job again."
+            echo "::error title=Cloudflare token rejected::Replace the CLOUDFLARE_API_TOKEN Actions secret with a user token that can edit Workers, then run this job again."
             exit 1
           fi
 

@@ -29,8 +29,8 @@ export const FIRMS_VIIRS_DATASET: DatasetProvenance = {
 };
 
 /**
- * Snapshots written before 2 November 2026 (end of Suomi NPP data delivery)
- * come from Suomi NPP. They stay labelled as such for as long as they are served.
+ * Snapshots that carry the Suomi NPP label, whose data delivery ended in
+ * November 2026. They stay labelled as such for as long as they are served.
  */
 export const FIRMS_VIIRS_SNPP_DATASET: DatasetProvenance = {
   ...FIRMS_VIIRS_DATASET,
