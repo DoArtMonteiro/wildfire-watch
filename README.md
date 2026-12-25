@@ -114,4 +114,4 @@ Legal copy lives in `src/lib/legal/` in both languages; the operator's identity 
 
 ## Status
 
-Completed and not live; see the status note at the top. The adapter layer and the feed-health model were built so that a second source could be added without overwriting what FIRMS measured. The only adapter that was built uses FIRMS; EFFIS and ANEPC adapters were planned and not written.
+Completed and not live; see the status note at the top. The adapter layer and the feed-health model were built so that a second source could be added without overwriting what FIRMS measured. The only adapter in this version uses FIRMS. An ANEPC adapter was written in [draft PR #6](https://github.com/DoArtMonteiro/wildfire-watch/pull/6) and never merged; an EFFIS adapter was planned and not written.
