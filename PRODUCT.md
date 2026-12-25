@@ -31,7 +31,7 @@ A normalising layer between fire data sources and the people reading them. Today
 
 - Next.js App Router + TypeScript, MapLibre GL JS (via react-map-gl), Tailwind CSS.
 - A normalised model (`src/lib/wildfire/types.ts`) of thermal detections, dataset provenance and feed health; the FIRMS adapter maps the KV snapshot into it, and the UI never parses a provider format.
-- EFFIS and Portuguese civil protection (ANEPC) adapters are planned, not implemented.
+- EFFIS and Portuguese civil protection (ANEPC) adapters are not part of this version; an ANEPC adapter exists only as a draft pull request.
 - End-to-end tests run against the production build with synthetic data (`e2e/`); they never stand in for real data in the product.
 - Must stay Cloudflare Workers/edge-compatible: no Node.js built-ins (`fs`, `path`, etc.) in server code.
 
@@ -43,7 +43,7 @@ A normalising layer between fire data sources and the people reading them. Today
 
 ## Evidence on Hand
 
-Live NASA FIRMS VIIRS detections, refreshed hourly into Workers KV, with the refresh's health recorded beside the snapshot. Synthetic data exists only in the end-to-end test suite. The site is unofficial and must say so, with a pointer to 112 and the civil protection authority, wherever fire data is shown.
+Live NASA FIRMS VIIRS detections, ingested into Workers KV on an hourly schedule, with the refresh's health recorded beside the snapshot. Synthetic data exists only in the end-to-end test suite. The site is unofficial and must say so, with a pointer to 112 and the civil protection authority, wherever fire data is shown.
 
 ## Product Principles
 

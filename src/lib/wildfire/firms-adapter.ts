@@ -1,12 +1,12 @@
-import { isGlobalFirmsCachePayload } from "./firms-cache";
-import type { CachedFirmsPoint } from "./firms-cache";
-import { cachedPointToDetection, firmsSnapshotProvenance } from "./firms-dataset";
+import { isFirmsSourceLabel, isGlobalFirmsCachePayload } from "./firms-cache";
+import type { CachedFirmsPoint, FirmsSourceLabel } from "./firms-cache";
+import { cachedPointToDetection, datasetForSource, firmsSnapshotProvenance } from "./firms-dataset";
 import { parseIngestHealth } from "./ingest-health";
-import type { DetectionFeedSnapshot } from "./types";
+import type { DatasetId, DetectionFeedSnapshot } from "./types";
 
 interface FireDetailPayload {
   version: 1;
-  source: "NASA FIRMS VIIRS_SNPP_NRT";
+  source: FirmsSourceLabel;
   generatedAt: string;
   bbox: [number, number, number, number];
   days: number;
@@ -17,7 +17,7 @@ function isFireDetailPayload(value: unknown): value is FireDetailPayload {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Partial<FireDetailPayload>;
   return candidate.version === 1
-    && candidate.source === "NASA FIRMS VIIRS_SNPP_NRT"
+    && isFirmsSourceLabel(candidate.source)
     && typeof candidate.generatedAt === "string"
     && Array.isArray(candidate.bbox)
     && candidate.bbox.length === 4
@@ -39,9 +39,10 @@ export async function fetchDetectionSnapshot(signal?: AbortSignal): Promise<Dete
   }
 
   const ingest = parseIngestHealth((payload as { ingestHealth?: unknown }).ingestHealth);
+  const provenance = firmsSnapshotProvenance(payload, ingest);
   return {
-    detections: payload.points.map(cachedPointToDetection),
-    provenance: firmsSnapshotProvenance(payload, ingest),
+    detections: payload.points.map((point) => cachedPointToDetection(point, provenance.dataset.id)),
+    provenance,
     ingest,
   };
 }
@@ -55,6 +56,11 @@ export interface FetchFireDetailOptions {
    * is the most recent N days measured from now.
    */
   start?: string;
+  /**
+   * Dataset of the snapshot the detail is drawn over. Points from another
+   * satellite are refused, because the panel would credit them to this one.
+   */
+  datasetId?: DatasetId;
   /** AbortSignal so a rapid re-selection can cancel the in-flight request. */
   signal?: AbortSignal;
 }
@@ -72,7 +78,7 @@ export async function fetchFireDetailPoints(
   bbox: [number, number, number, number],
   options: FetchFireDetailOptions = {},
 ): Promise<CachedFirmsPoint[]> {
-  const { days, start, signal } = options;
+  const { days, start, datasetId, signal } = options;
   const [west, south, east, north] = bbox;
   const params = new URLSearchParams({
     west: String(west),
@@ -95,6 +101,9 @@ export async function fetchFireDetailPoints(
   const payload: unknown = await response.json();
   if (!isFireDetailPayload(payload)) {
     throw new Error("Fire detail response has an unrecognised shape");
+  }
+  if (datasetId !== undefined && datasetForSource(payload.source).id !== datasetId) {
+    throw new Error("Fire detail comes from another satellite than the snapshot");
   }
 
   return payload.points;

@@ -14,8 +14,8 @@ export const SITE = {
   contactUrl: "https://github.com/DoArtMonteiro/wildfire-watch/issues",
   maintainer: "WhiteBlindness",
   /** Shown as DD/MM/YYYY on every legal page; ISO for the <time> element. */
-  legalLastUpdated: "03/10/2026",
-  legalLastUpdatedIso: "2026-10-03",
+  legalLastUpdated: "25/12/2026",
+  legalLastUpdatedIso: "2026-12-25",
 } as const;
 
 export const LEGAL_ROUTES = {
