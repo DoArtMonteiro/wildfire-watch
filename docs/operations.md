@@ -136,3 +136,13 @@ The end-to-end suite proves the app's own behaviour with a deterministic synthet
 4. Selecting a detection shows a place name, model weather, an air-quality reading or "no monitor", and news or "no recent coverage".
 5. The browser console shows no Content Security Policy violations.
 6. In the Cloudflare dashboard (Workers → wildfire-watch → Logs), the latest cron run logged "FIRMS scheduled refresh succeeded".
+
+## Rolling back across a change of FIRMS product
+
+Snapshots carry the name of the product they came from, and the page accepts only the names it knows. Versions deployed before the move to `VIIRS_NOAA20_NRT` reject a NOAA-20 snapshot, so after a plain `wrangler rollback` the map would have no data. Restore the older snapshot as well:
+
+1. Keep a copy of the `active-fires:v1`, `active-fires:recurrence-history:v1` and `active-fires:ingest-health:v1` keys before the first deploy of a new product (`npx wrangler kv key get --remote`).
+2. Roll back with `npx wrangler rollback <version-id>`.
+3. Write the saved keys back with `npx wrangler kv key put --remote --path <file>`.
+
+The older version then serves the last Suomi NPP snapshot, marked as out of date.

@@ -1,12 +1,12 @@
 # WildfireWatch
 
-A full-screen map of global wildfire activity built from NASA FIRMS satellite detections. It refreshed hourly while it ran.
+A full-screen map of global wildfire activity built from NASA FIRMS satellite detections and refreshed every hour.
 
-**Status: completed project, not live.** Continuous monitoring has stopped. The last successful snapshot is from 4 November 2026; since then every hourly refresh has failed, so the deployed map shows that old snapshot. The author considers the project finished because the satellite data feed it was built on, the Suomi NPP VIIRS near-real-time product (`VIIRS_SNPP_NRT`), ended. NOAA announced that it would end delivery of all remaining Suomi NPP science products, VIIRS included, on or after 2 November 2026, and told users to move to NOAA-21 and NOAA-20 products ([NOAA notice](https://www.nesdis.noaa.gov/news/cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-onafter-november-2-2026)). The notice does not mention FIRMS, and that this ended the project's feed is the author's statement, not something this repository can show. As of 15 December 2026 the project has not been moved to a replacement feed, and no other feed is wired in.
+**Status: feature-complete, with the hourly feed on NOAA-20.** The project was built on the Suomi NPP VIIRS near-real-time product (`VIIRS_SNPP_NRT`). That feed ended in November 2026 ([NOAA notice](https://www.nesdis.noaa.gov/news/cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-onafter-november-2-2026)). Every refresh after 4 November was refused, and the map kept its last good snapshot. The ingest now requests `VIIRS_NOAA20_NRT`, the same sensor on NOAA-20, which NASA recommends as the replacement. No new features are planned. The panel shows how old the data is; check that before reading anything into the map.
 
-Anything the deployed map shows is a historical capture, not current data, and must not be used to judge a real fire. The project is kept as a record of the engineering.
+One satellite passes over most places about twice a day. A fire can start, grow or end between passes, and cloud or smoke can hide it.
 
-While it ran, a visitor could select any detection on the map, or pick one from the panel's keyboard-accessible list of the most intense detections, to see what the satellite measured (radiative power, acquisition time, the source's confidence), where the data came from, a labelled burned-area estimate, model weather, the nearest air-quality reading and related news. The overview said whether the data was current, the last refresh had failed, or the snapshot was out of date. Interface in European Portuguese and English, dark by default.
+A visitor can select any detection on the map, or pick one from the panel's keyboard-accessible list of the most intense detections, to see what the satellite measured (radiative power, acquisition time, the source's confidence), where the data came from, a labelled burned-area estimate, model weather, the nearest air-quality reading and related news. The overview says whether the data is current, the last refresh failed, or the snapshot is out of date. Interface in European Portuguese and English, dark by default.
 
 WildfireWatch is an unofficial portfolio project. Satellite detections arrive a few hours late, not every thermal anomaly is a wildfire, a satellite cannot tell whether a fire is active, contained or out, and every area or air-quality figure is an estimate. In an emergency, call 112.
 
@@ -26,7 +26,7 @@ This is also a portfolio project. The goal is a working product that uses real d
 
 **A recent snapshot is not the same as current data.** If the 13:00 refresh succeeded and the 13:05 one failed, a visitor at 13:10 should not be told the data is current. Snapshot freshness and ingest health are tracked separately, the panel combines them honestly, and repeated failures can notify the maintainer on Discord or Telegram.
 
-**A page load must never wait on NASA.** The upstream API is slow and rate-limited. An hourly Worker cron (while the project ran) decoupled them: ingestion wrote a processed payload to KV, requests only ever read KV. Users never feel the upstream latency, and the map key is never exposed.
+**A page load must never wait on NASA.** The upstream API is slow and rate-limited. An hourly Worker cron decouples them: ingestion writes a processed payload to KV, requests only ever read KV. Users never feel the upstream latency, and the map key is never exposed.
 
 **The edge has no Node.** Running Next.js on Cloudflare Workers through OpenNext means server code cannot rely on Node built-ins such as `fs` or `path`. Every dependency must respect that constraint.
 
@@ -40,13 +40,13 @@ Here every source is mapped into one normalized model (`src/lib/wildfire/types.t
 
 ```
 NASA FIRMS CSV ──┐
-EFFIS (planned) ─┼─→ adapter ─→ observations + provenance ─→ map / panel
-ANEPC (planned) ─┘                    (+ feed health)
+EFFIS (not built)┼─→ adapter ─→ observations + provenance ─→ map / panel
+ANEPC (draft PR) ┘                    (+ feed health)
 ```
 
 ## How the data flows
 
-The Cloudflare Worker cron job was scheduled hourly (`workers/firms-ingest.ts`) while the project was live. It streamed the last three days of VIIRS thermal anomalies for the whole world, and wrote a processed snapshot to KV, with an ingest-health record beside it. A snapshot was replaced only by a complete worldwide feed; any failure kept the last known-good one. The app read from KV, so a page load never waits on NASA. That is why the map still shows the snapshot of 4 November 2026: the job has kept failing since the feed ended and has kept that snapshot.
+A Cloudflare Worker cron job runs hourly (`workers/firms-ingest.ts`). It streams the last three days of VIIRS thermal anomalies for the whole world, and writes a processed snapshot to KV, with an ingest-health record beside it. A snapshot is replaced only by a complete worldwide feed; any failure keeps the last known-good one. The app read from KV, so a page load never waits on NASA.
 
 The raw global feed is far larger than a browser should receive, so ingestion samples it: up to 15,000 points, every detection in Portugal, 1,500 slots for the highest radiative power, and a round-robin over 2° cells for the rest. Overview figures describe this sample, and the panel says so.
 
@@ -114,4 +114,4 @@ Legal copy lives in `src/lib/legal/` in both languages; the operator's identity 
 
 ## Status
 
-Completed and not live; see the status note at the top. The adapter layer and the feed-health model were built so that a second source could be added without overwriting what FIRMS measured. The only adapter in this version uses FIRMS. An ANEPC adapter was written in [draft PR #6](https://github.com/DoArtMonteiro/wildfire-watch/pull/6) and never merged; an EFFIS adapter was planned and not written.
+Feature-complete and running; see the status note at the top. The adapter layer and the feed-health model were built so that a second source could be added without overwriting what FIRMS measured. The only adapter in this version uses FIRMS. An ANEPC adapter was written in [draft PR #6](https://github.com/DoArtMonteiro/wildfire-watch/pull/6) and never merged; an EFFIS adapter was considered and not written.

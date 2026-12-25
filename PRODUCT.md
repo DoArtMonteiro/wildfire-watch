@@ -31,7 +31,7 @@ A normalising layer between fire data sources and the people reading them. Today
 
 - Next.js App Router + TypeScript, MapLibre GL JS (via react-map-gl), Tailwind CSS.
 - A normalised model (`src/lib/wildfire/types.ts`) of thermal detections, dataset provenance and feed health; the FIRMS adapter maps the KV snapshot into it, and the UI never parses a provider format.
-- EFFIS and Portuguese civil protection (ANEPC) adapters are planned, not implemented.
+- EFFIS and Portuguese civil protection (ANEPC) adapters are not part of this version; an ANEPC adapter exists only as a draft pull request.
 - End-to-end tests run against the production build with synthetic data (`e2e/`); they never stand in for real data in the product.
 - Must stay Cloudflare Workers/edge-compatible: no Node.js built-ins (`fs`, `path`, etc.) in server code.
 
